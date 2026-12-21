@@ -1,6 +1,24 @@
 import argparse
 import sys
 from pathlib import Path
+import uvicorn
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/generate_report")
+def api_generate_report(csv_path: str = "data/sales_data_sample.csv"):
+    try:
+        r = SalesReport(Path(csv_path))
+    except (FileNotFoundError, ValueError) as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {
+        "file": Path(csv_path).name,
+        "rows": r.row_count(),
+        "total_sales": round(r.total_sales(), 2),
+        "avg_order_value": round(r.avg_order_value(), 2),
+        "top_product_line": r.top_product_line(),
+    }
 
 from report import SalesReport, generate_report
 
